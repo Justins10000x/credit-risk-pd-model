@@ -1,0 +1,20 @@
+feature,iv,decision
+credit_history_years,0.018134837124408207,dropped: IV below 0.02
+emp_length_years,0.016682160005004706,dropped: IV below 0.02
+log_revol_bal,0.015304897451885277,dropped: IV below 0.02
+total_acc,0.008881547283999262,dropped: IV below 0.02
+verification_status,0.007779850892937624,dropped: IV below 0.02
+loan_amnt,0.007602008647283463,dropped: IV below 0.02
+pub_rec,0.0027831085596682456,dropped: IV below 0.02
+pub_rec_bankruptcies,0.002285652870385658,dropped: IV below 0.02
+delinq_2yrs,0.0017197656570455085,dropped: IV below 0.02
+open_acc,0.00040013774616801654,dropped: IV below 0.02
+fico,0.1412511505819491,kept
+log_annual_inc,0.08517943233235745,kept
+dti,0.046398260337435264,kept
+mort_acc,0.043237981379984525,kept
+loan_to_income,0.04268249419177132,kept
+home_ownership,0.0352775880682243,kept
+inq_last_6mths,0.029571139117491027,kept
+revol_util,0.026512846648173695,kept
+purpose,0.023189413296411214,kept
