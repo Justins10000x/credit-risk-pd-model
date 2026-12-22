@@ -15,6 +15,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import norm, rankdata
 from sklearn.metrics import brier_score_loss, roc_auc_score, roc_curve
 
 
@@ -28,6 +29,48 @@ def ks_statistic(y_true, score) -> float:
     and non-defaulters (equivalently, max of TPR - FPR on the ROC curve)."""
     fpr, tpr, _ = roc_curve(y_true, score)
     return float(np.max(tpr - fpr))
+
+
+def compare_gini(y_true, score_a, score_b) -> dict:
+    """Paired DeLong test: is model B's Gini really higher than model A's?
+
+    AUC is an average over loans, so it has a standard error. Both models
+    score the same loans, so their errors are correlated, and the test uses
+    that. It measures sampling noise only: it says nothing about whether the
+    gap would hold in a different year or economy.
+    """
+    y = np.asarray(y_true).astype(bool)
+    m, n = y.sum(), (~y).sum()
+    aucs, v_bad, v_good = [], [], []
+    for score in (np.asarray(score_a, dtype=float), np.asarray(score_b, dtype=float)):
+        ranks = rankdata(score)
+        # For each defaulter: share of good loans it outranks (and vice versa)
+        bad = (ranks[y] - rankdata(score[y])) / n
+        good = 1 - (ranks[~y] - rankdata(score[~y])) / m
+        aucs.append(bad.mean())
+        v_bad.append(bad)
+        v_good.append(good)
+    diff = 2 * (aucs[1] - aucs[0])
+    se = 2 * np.sqrt(np.var(v_bad[1] - v_bad[0], ddof=1) / m + np.var(v_good[1] - v_good[0], ddof=1) / n)
+    z = diff / se if se > 0 else 0.0
+    return {"gini_a": 2 * aucs[0] - 1, "gini_b": 2 * aucs[1] - 1, "difference": diff, "std_error": se,
+            "ci_low": diff - 1.96 * se, "ci_high": diff + 1.96 * se, "p_value": float(2 * norm.sf(abs(z)))}
+
+
+def approval_table(y_true, scores: dict[str, np.ndarray], approval_rates=(0.9, 0.8, 0.7)) -> pd.DataFrame:
+    """Default rate among approved loans if each model approves its safest x%.
+
+    Scores must be higher = riskier. Loans tied exactly at the cut-off are
+    approved in proportion, so coarse scores are treated fairly.
+    """
+    y = np.asarray(y_true, dtype=float)
+    out = {}
+    for name, score in scores.items():
+        grouped = pd.DataFrame({"s": np.asarray(score, dtype=float), "y": y}).groupby("s")["y"].agg(["size", "sum"])
+        loans = np.r_[0, grouped["size"].cumsum()]
+        bads = np.r_[0, grouped["sum"].cumsum()]
+        out[name] = [np.interp(a * len(y), loans, bads) / (a * len(y)) for a in approval_rates]
+    return pd.DataFrame(out, index=pd.Index(approval_rates, name="approval_rate"))
 
 
 def performance_summary(y_true, pd_hat) -> dict:
