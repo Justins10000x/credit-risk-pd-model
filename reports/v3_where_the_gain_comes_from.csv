@@ -1,0 +1,5 @@
+,gini_2015,gain
+"v2 scorecard: 9 features, binned",0.30264980951273146,
+"+ all 19 features, smoother curves",0.32306168076401254,0.020411871251281077
++ interactions (= challenger),0.33699266783338144,0.013930987069368905
++ no direction constraints (= free),0.34633076803464524,0.0093381002012638

@@ -7,6 +7,8 @@ it looks.
 
 from __future__ import annotations
 
+import pandas as pd
+
 # --- Allowed: known at application ----------------------------------------
 NUMERIC_FEATURES = [
     "loan_amnt",
@@ -34,6 +36,20 @@ CATEGORICAL_FEATURES = [
 ]
 
 MODEL_FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+
+
+def add_net_new_debt(df: pd.DataFrame) -> pd.DataFrame:
+    """v3 feature, suggested by the challenger model (notebook 07).
+
+        net_new_debt_to_income = (loan amount - revolving balance) / income
+
+    If a loan only replaces card debt the borrower already has, it is close
+    to zero or negative. If it adds borrowing on top, it is positive. Both
+    inputs are known when the customer applies.
+    """
+    income = df["annual_inc"].where(df["annual_inc"] > 0)
+    return df.assign(net_new_debt_to_income=(df["loan_amnt"] - df["revol_bal"]) / income)
+
 
 # --- Excluded: Lending Club's own pricing ---------------------------------
 # Known at application, so not leakage in the timing sense. But they are the

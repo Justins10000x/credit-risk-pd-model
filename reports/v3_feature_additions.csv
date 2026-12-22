@@ -1,0 +1,4 @@
+candidate,valid_gini,gain,decision
+emp_length_years,0.306659163510524,0.0032618569327900193,added
+net_new_debt_to_income,0.3096209313496898,0.0029617678391657964,added
+credit_history_years,0.310213229384938,0.0005922980352481844,stop
