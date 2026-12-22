@@ -2,6 +2,29 @@
 
 Each version is a tagged release. Gini figures are out-of-time (2015 loans).
 
+## v3.0: Gradient boosting challenger and improved scorecard
+
+**What changed**
+
+| | v2 | v3 | Why |
+|---|---|---|---|
+| Challenger | none | LightGBM, 19 features, monotonic constraints | shows how much the simple model gives up, and where |
+| Scorecard | 9 features | 11: adds employment length and net new debt to income | the one-at-a-time IV rule had rejected features that help in combination |
+| Choosing borderline features | IV ≥ 0.02 | validation Gini gain ≥ 0.002 | tests what a feature adds to the others |
+| Explanations | points | points and SHAP, in the same units | lets both models be compared for the same person |
+| Comparing models | Gini | Gini with DeLong intervals, swap sets, default rate by approval rate | separates noise from real gains and shows the practical value |
+
+**Effect (2015 loans)**
+
+- Scorecard Gini 0.303 → 0.317. Challenger 0.337.
+- Default rate at 80% approval: 12.4% → 12.2%. Challenger 12.1%.
+- Calibration drift remains in every model: 13.2% (v3 scorecard, not recalibrated) and 13.6% (challenger) predicted, 14.9% actual.
+- The scorecard and the challenger give the same main reason for only 56% of the applicants both rate as high risk.
+
+**Corrected understanding:** v1 compared the model with Lending Club's grade on 2015 loans only. Year by year, that grade improved sharply (Gini 0.24 in 2012, 0.36 in 2015); on 2014 loans the challenger matches it.
+
+**New code:** `challenger.py`; `compare_gini` and `approval_table` in `evaluation.py`; `add_net_new_debt` in `features.py`; notebooks 06–07; 9 new tests. New dependency: LightGBM.
+
 ## v2.0: Weight of Evidence scorecard
 
 **What changed**
