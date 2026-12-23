@@ -2,6 +2,27 @@
 
 Each version is a tagged release. Gini figures are out-of-time (2015 loans).
 
+## v4.0: Expected loss, pricing and capital
+
+**What changed**
+
+| | v3 | v4 | Why |
+|---|---|---|---|
+| Output | PD and points | expected loss in dollars per loan | a lender needs to know how much, not just how likely |
+| EAD | none | average share still owed, by risk band | riskier borrowers default earlier and owe more |
+| LGD | none | one money-weighted average (89%) | a model explained under 1% of the variation, so none was used |
+| Test | Gini, calibration | expected against actual dollar loss, with the error split by component | shows which part of the formula fails |
+| Uses | approval | pricing, IFRS 9 provisions, Basel capital | the three places a bank uses expected loss |
+
+**Effect (2015 loans)**
+
+- Expected loss \$234m, actual \$274m. Actual PD was 15% above the prediction in relative terms; EAD and LGD were within 2%.
+- After-loss margin on grade E loans fell from 15.5% (2012) to 1.6% (2015) while the lender's ranking improved.
+
+**Added limitation, affecting all versions:** training uses outcomes observed up to 2019. A lender in January 2015 would not have known them, so the 2015 test is kinder than real use, and v2's recalibration to 2014 could not have been done in time.
+
+**New code:** `loss.py`, notebooks 08–09, 5 new tests.
+
 ## v3.0: Gradient boosting challenger and improved scorecard
 
 **What changed**
